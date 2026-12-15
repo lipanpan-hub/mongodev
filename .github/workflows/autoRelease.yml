@@ -118,7 +118,10 @@ jobs:
       # 步骤12：打包 Debian 安装包
       - name: Pack Debian packages
         if: ${{ steps.version-check.outputs.skipped == 'false' }}
-        run: npm run pack:deb
+        run: |
+          # apt-ftparchive 由 apt-utils 提供，runner 未预装，缺失会导致 oclif pack deb 失败
+          sudo apt-get install -y apt-utils
+          npm run pack:deb
       
       # 步骤12：生成 Release Notes（从上一个 release 到当前的所有 commit message）
       - name: Generate Release Notes

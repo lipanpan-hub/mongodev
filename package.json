@@ -1,22 +1,29 @@
 {
   "name": "@lppx/mongodev",
-  "description": "a dev tool for mongodb",
-  "version": "1.0.2",
+  "description": "a cli tool for mongodb dev",
+  "version": "0.0.0",
   "author": "lppx",
   "bin": {
     "mgd": "./bin/run.js"
   },
   "bugs": "https://github.com/lipanpan-hub/mongodev/issues",
   "dependencies": {
+    "@earendil-works/pi-tui": "^1.10.0",
+    "@inquirer/prompts": "^10.0.0",
     "@oclif/core": "^4",
-    "@oclif/plugin-autocomplete": "^3.2.50",
+    "@oclif/plugin-autocomplete": "^4.0.6",
     "@oclif/plugin-help": "^6",
-    "@oclif/plugin-not-found": "^3.2.86",
-    "@oclif/plugin-version": "^2.2.46",
-    "@oclif/plugin-warn-if-update-available": "^3.1.65",
-    "cli-table3": "^0.6.5",
-    "mongodb": "^7.2.0",
-    "prompts": "^2.4.2"
+    "@oclif/plugin-not-found": "^4.0.7",
+    "@oclif/plugin-version": "^3.0.14",
+    "@oclif/plugin-warn-if-update-available": "^4.0.5",
+    "fuse.js": "^7.5.0",
+    "node-machine-id": "^1.1.12",
+    "pino": "^10.4.0",
+    "pino-mongodb": "^5.0.0",
+    "pino-pretty": "^13.2.0",
+    "pino-roll": "^4.0.0",
+    "prompts": "^2.4.2",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@eslint/compat": "^1",
@@ -30,8 +37,9 @@
     "eslint": "^9",
     "eslint-config-oclif": "^6",
     "eslint-config-prettier": "^10",
+    "javascript-obfuscator": "^5.12.0",
     "mocha": "^11",
-    "oclif": "^4",
+    "oclif": "^6",
     "shx": "^0.3.3",
     "ts-node": "^10",
     "typescript": "^5"
@@ -63,12 +71,12 @@
       "@oclif/plugin-version"
     ],
     "topicSeparator": " ",
-    "nsisCustomization": "nsis/nsis.nsi",
     "topics": {
       "hello": {
         "description": "Say hello to the world and others"
       }
     },
+    "nsisCustomization": "nsis/nsis.nsi",
     "hooks": {
       "init": "./dist/hooks/init/inithook"
     }
@@ -78,17 +86,18 @@
   },
   "repository": "lipanpan-hub/mongodev",
   "scripts": {
-    "build": "shx rm -rf dist && tsc -b",
+    "build": "shx rm -rf dist tsconfig.tsbuildinfo oclif.manifest.json && tsc -b && oclif manifest .",
     "lint": "eslint",
+    "pack:deb": "oclif pack deb",
+    "pack:macos": "oclif pack macos",
+    "pack:tarballs": "oclif pack tarballs",
+    "pack:win": "oclif pack win",
     "postpack": "shx rm -f oclif.manifest.json",
     "posttest": "npm run lint",
     "prepack": "oclif manifest && oclif readme",
+    "start": "node ./bin/run.js",
     "test": "mocha --forbid-only \"test/**/*.test.ts\"",
-    "version": "oclif readme && git add README.md",
-    "pack:tarballs": "oclif pack tarballs",
-    "pack:win": "oclif pack win",
-    "pack:macos": "oclif pack macos",
-    "pack:deb": "oclif pack deb"
+    "version": "oclif readme && git add README.md"
   },
   "types": "dist/index.d.ts"
 }

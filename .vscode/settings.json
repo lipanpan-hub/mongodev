@@ -44,7 +44,7 @@
         "**/dist": true,
         "**/.git": true
     },
-    "workbench.tree.indent": 20,
+    "workbench.tree.indent": 15,
     "editor.minimap.maxColumn": 40,
     "git.followTagsWhenSync": true,
     "editor.bracketPairColorization.enabled": true,
