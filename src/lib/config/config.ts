@@ -5,6 +5,7 @@ import {join} from 'node:path'
 
 import type {Profile} from './types.js'
 
+import {DEFAULT_MONGO_URI} from '../mongo/index.js'
 import {ConfigManager} from './config-manager.js'
 
 /**
@@ -66,6 +67,7 @@ export class ToolConfigManager extends ConfigManager<Profile> {
     return {
       documentsPath: ToolConfigManager.ensureDocumentsDir(),
       name: 'default',
+      uri: DEFAULT_MONGO_URI,
     }
   }
 }

@@ -17,6 +17,7 @@
     "@oclif/plugin-version": "^3.0.14",
     "@oclif/plugin-warn-if-update-available": "^4.0.5",
     "fuse.js": "^7.5.0",
+    "mongodb": "^7.10.0",
     "node-machine-id": "^1.1.12",
     "pino": "^10.4.0",
     "pino-mongodb": "^5.0.0",
@@ -72,8 +73,17 @@
     ],
     "topicSeparator": " ",
     "topics": {
+      "collection": {
+        "description": "集合内文档的查询、写入与索引管理"
+      },
+      "db": {
+        "description": "MongoDB 连接测试、数据库与集合浏览、运行状态诊断"
+      },
       "hello": {
         "description": "Say hello to the world and others"
+      },
+      "profiler": {
+        "description": "数据库 profiler 的开关、慢操作查询与记录清理"
       }
     },
     "nsisCustomization": "nsis/nsis.nsi",
