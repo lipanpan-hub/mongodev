@@ -4,8 +4,7 @@ import {Args, Flags} from '@oclif/core'
 
 import {BaseCommand, type CommandResult} from '../../lib/base-command.js'
 import {MONGO_URI_FLAG} from '../../lib/base-db-command.js'
-import {ToolConfigManager} from '../../lib/config/index.js'
-import {maskUri, MongoToolsRunner, resolveMongoUri} from '../../lib/mongo/index.js'
+import {maskUri, MongoToolsRunner} from '../../lib/mongo/index.js'
 
 // --json 模式下 data 字段的结构
 export interface BackupRestoreResult {
@@ -16,6 +15,7 @@ export interface BackupRestoreResult {
 }
 
 export default class BackupRestore extends BaseCommand {
+  static aliases = ['bk:restore', 'bk:r']
   static description = '用 mongorestore 从 mongodump 产出的目录恢复数据(需要 MongoDB Database Tools)'
   static examples = [
     '<%= config.bin %> <%= command.id %> ./backups/app-20261215-101500',
@@ -23,7 +23,7 @@ export default class BackupRestore extends BaseCommand {
   ]
 
   static args = {
-    path: Args.string({description: 'mongodump 产出的备份目录', required: true}),
+    path: Args.string({description: 'mongodump 产出的备份目录, 省略时交互填写'}),
   }
 
   static flags = {
@@ -35,22 +35,28 @@ export default class BackupRestore extends BaseCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(BackupRestore)
 
-    if (!existsSync(args.path)) {
-      this.error(`备份目录不存在: ${args.path}`)
+    const inputPath = await this.resolveRequiredArg(args.path, {
+      argName: 'path',
+      description: 'mongodump 产出的备份目录',
+    })
+    const isDropped = await this.resolveGuidedConfirm('恢复前是否先删除目标库中已存在的集合?', flags.drop)
+    const isGzipped = await this.resolveGuidedConfirm('备份目录是否为 gzip 压缩?', flags.gzip)
+
+    if (!existsSync(inputPath)) {
+      this.error(`备份目录不存在: ${inputPath}`)
     }
 
-    const profile = ToolConfigManager.fromConfigDir(this.config.configDir).getCurrentProfile()
-    const uri = resolveMongoUri(flags.uri, profile?.uri)
+    const uri = this.resolveMongoUri(flags.uri)
 
     const toolArgs = [`--uri=${uri}`]
-    if (flags.drop) toolArgs.push('--drop')
-    if (flags.gzip) toolArgs.push('--gzip')
-    toolArgs.push(args.path)
+    if (isDropped) toolArgs.push('--drop')
+    if (isGzipped) toolArgs.push('--gzip')
+    toolArgs.push(inputPath)
 
-    this.log(`开始从 ${args.path} 恢复数据`)
+    this.log(`开始从 ${inputPath} 恢复数据`)
     await MongoToolsRunner.locate('mongorestore').run(toolArgs, this.jsonEnabled())
     this.log('恢复完成')
 
-    return {inputPath: args.path, isDropped: flags.drop, isGzipped: flags.gzip, uri: maskUri(uri)}
+    return {inputPath, isDropped, isGzipped, uri: maskUri(uri)}
   }
 }

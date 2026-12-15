@@ -15,6 +15,7 @@ export interface CollectionCreateResult {
 }
 
 export default class CollectionCreate extends BaseDbCommand {
+  static aliases = ['c:create', 'c:c']
   static description = '显式创建集合, 可创建 capped(固定容量)集合'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users',
@@ -22,8 +23,8 @@ export default class CollectionCreate extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择或输入新名称'}),
   }
 
   static flags = {
@@ -36,24 +37,32 @@ export default class CollectionCreate extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionCreate)
 
-    if ((flags.size !== undefined || flags.max !== undefined) && !flags.capped) {
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const isCapped = await this.resolveGuidedConfirm('是否创建 capped(固定容量)集合?', flags.capped)
+    const size = isCapped
+      ? await this.resolveGuidedNumber('容量上限(字节), 回车使用 1 MB:', flags.size, DEFAULT_CAPPED_SIZE_BYTES)
+      : flags.size
+    const max = isCapped ? await this.resolveGuidedNumber('最大文档数 (回车不限制):', flags.max) : flags.max
+
+    if (!isCapped && (size !== undefined || max !== undefined)) {
       this.error('--size / --max 只能用于 capped 集合, 请同时加上 --capped')
     }
 
     const createOptions: CreateCollectionOptions = {}
-    if (flags.capped) {
+    if (isCapped) {
       createOptions.capped = true
-      createOptions.size = flags.size ?? DEFAULT_CAPPED_SIZE_BYTES
-      if (flags.max !== undefined) createOptions.max = flags.max
+      createOptions.size = size ?? DEFAULT_CAPPED_SIZE_BYTES
+      if (max !== undefined) createOptions.max = max
     }
 
     return this.withClient(flags.uri, async (client) => {
-      await client.db(args.database).createCollection(args.collection, createOptions)
+      await client.db(database).createCollection(collection, createOptions)
 
-      const cappedHint = flags.capped ? ' (capped)' : ''
-      this.log(`已创建集合 ${args.database}.${args.collection}${cappedHint}`)
+      const cappedHint = isCapped ? ' (capped)' : ''
+      this.log(`已创建集合 ${database}.${collection}${cappedHint}`)
 
-      return {collection: args.collection, database: args.database, isCapped: flags.capped}
+      return {collection, database, isCapped}
     })
   }
 }

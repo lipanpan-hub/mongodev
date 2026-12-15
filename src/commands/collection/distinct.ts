@@ -14,6 +14,7 @@ export interface CollectionDistinctResult {
 }
 
 export default class CollectionDistinct extends BaseDbCommand {
+  static aliases = ['c:distinct', 'c:dist']
   static description = '取出某个字段的去重值列表'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users city',
@@ -21,9 +22,9 @@ export default class CollectionDistinct extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
-    field: Args.string({description: '要去重的字段名, 支持点号路径如 address.city', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
+    field: Args.string({description: '要去重的字段名, 支持点号路径如 address.city, 省略时交互填写'}),
   }
 
   static flags = {
@@ -34,18 +35,25 @@ export default class CollectionDistinct extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionDistinct)
 
-    const filter = parseEjsonObject(flags.filter, 'filter 过滤条件')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const field = await this.resolveRequiredArg(args.field, {
+      argName: 'field',
+      description: '要去重的字段名 (支持点号路径, 如 address.city)',
+    })
+    const filterText = await this.resolveGuidedArg('过滤条件, JSON 对象:', flags.filter, '{}', {isJson: true})
+    const filter = parseEjsonObject(filterText || '{}', 'filter 过滤条件')
 
     return this.withClient(flags.uri, async (client) => {
       const values = await client
-        .db(args.database)
-        .collection(args.collection)
-        .distinct(args.field, filter as Filter<Document>)
+        .db(database)
+        .collection(collection)
+        .distinct(field, filter as Filter<Document>)
 
-      this.log(`${args.database}.${args.collection} 字段 ${args.field} 共 ${values.length} 个去重值:`)
+      this.log(`${database}.${collection} 字段 ${field} 共 ${values.length} 个去重值:`)
       this.log(stringifyEjson(values))
 
-      return {collection: args.collection, database: args.database, field: args.field, values}
+      return {collection, database, field, values}
     })
   }
 }

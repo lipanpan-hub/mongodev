@@ -3,6 +3,7 @@ export {formatChangeEvent} from './changestream.js'
 export {DEFAULT_MONGO_URI, maskUri, MongoConnection, resolveMongoUri} from './connection.js'
 export {parseEjsonObject, parseEjsonText, stringifyEjson} from './ejson.js'
 export {formatBytes} from './format.js'
+export {MongoNameCatalog} from './name-catalog.js'
 export {
   buildSlowQueryFilter,
   describeProfilingLevel,

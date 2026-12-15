@@ -13,6 +13,7 @@ export interface CollectionDeleteResult {
 }
 
 export default class CollectionDelete extends BaseDbCommand {
+  static aliases = ['c:delete', 'c:rm']
   static description = '按条件删除文档, 默认只删除第一条, 加 --many 删除全部匹配项'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users \'{"name": "foo"}\'',
@@ -21,9 +22,9 @@ export default class CollectionDelete extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
-    filter: Args.string({description: '过滤条件, JSON/EJSON 对象', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
+    filter: Args.string({description: '过滤条件, JSON/EJSON 对象, 省略时交互填写'}),
   }
 
   static flags = {
@@ -35,24 +36,34 @@ export default class CollectionDelete extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionDelete)
 
-    const filter = parseEjsonObject(args.filter, 'filter 过滤条件')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const filterText = await this.resolveRequiredArg(args.filter, {
+      argName: 'filter',
+      defaultValue: '{}',
+      description: '过滤条件 (JSON 对象, 回车匹配全部)',
+      isJson: true,
+    })
+    const isMany = await this.resolveGuidedConfirm('是否删除所有匹配的文档 (默认只删除第一条)?', flags.many)
+
+    const filter = parseEjsonObject(filterText || '{}', 'filter 过滤条件')
 
     // 空过滤 + 批量删除会清空整个集合, 必须显式 --force 二次确认
     const isEmptyFilter = Object.keys(filter).length === 0
-    if (flags.many && isEmptyFilter && !flags.force) {
+    if (isMany && isEmptyFilter && !flags.force) {
       this.error('空过滤条件配合 --many 会清空整个集合, 确认请再加 --force')
     }
 
     return this.withClient(flags.uri, async (client) => {
-      const collection = client.db(args.database).collection(args.collection)
+      const targetCollection = client.db(database).collection(collection)
 
-      const result: DeleteResult = flags.many
-        ? await collection.deleteMany(filter as Filter<Document>)
-        : await collection.deleteOne(filter as Filter<Document>)
+      const result: DeleteResult = isMany
+        ? await targetCollection.deleteMany(filter as Filter<Document>)
+        : await targetCollection.deleteOne(filter as Filter<Document>)
 
-      this.log(`已从 ${args.database}.${args.collection} 删除 ${result.deletedCount} 条文档`)
+      this.log(`已从 ${database}.${collection} 删除 ${result.deletedCount} 条文档`)
 
-      return {collection: args.collection, database: args.database, deletedCount: result.deletedCount}
+      return {collection, database, deletedCount: result.deletedCount}
     })
   }
 }

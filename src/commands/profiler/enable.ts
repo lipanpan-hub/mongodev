@@ -19,6 +19,7 @@ export interface ProfilerEnableResult extends ProfilingStatus {
 }
 
 export default class ProfilerEnable extends BaseDbCommand {
+  static aliases = ['p:enable', 'p:on']
   static description = '开启数据库 profiler, 可指定级别、慢操作阈值与采样率'
   static examples = [
     '<%= config.bin %> <%= command.id %> app',
@@ -27,7 +28,7 @@ export default class ProfilerEnable extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -41,24 +42,41 @@ export default class ProfilerEnable extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(ProfilerEnable)
 
-    if (flags.level !== 1 && flags.level !== 2) {
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    // 引导模式下先选记录级别, 再依次确认阈值、采样率与过滤条件
+    const level = this.isGuidedInteraction
+      ? await this.picker.selectOne('请选择 profiler 记录级别:', [
+          {name: '1 - 只记录慢操作', value: 1},
+          {name: '2 - 记录所有操作', value: 2},
+        ])
+      : flags.level
+    const slowMs = await this.resolveGuidedNumber('慢操作阈值(毫秒), 回车沿用服务端当前值:', flags['slow-ms'])
+    const sampleRateText = await this.resolveGuidedArg('采样率 0~1 (回车沿用服务端当前值):', flags['sample-rate'], '')
+    const filterText = await this.resolveGuidedArg(
+      '只记录匹配该条件的操作, JSON 对象 (回车不过滤):',
+      flags.filter,
+      '',
+      {isJson: true},
+    )
+
+    if (level !== 1 && level !== 2) {
       this.error('--level 只能是 1 (只记录慢操作) 或 2 (记录所有操作)')
     }
 
     const setOptions: SetProfilingOptions = {}
-    if (flags['slow-ms'] !== undefined) setOptions.slowMs = flags['slow-ms']
-    if (flags.filter) setOptions.filter = parseEjsonObject(flags.filter, 'filter 过滤条件')
-    if (flags['sample-rate']) setOptions.sampleRate = this.parseSampleRate(flags['sample-rate'])
+    if (slowMs !== undefined) setOptions.slowMs = slowMs
+    if (filterText) setOptions.filter = parseEjsonObject(filterText, 'filter 过滤条件')
+    if (sampleRateText) setOptions.sampleRate = this.parseSampleRate(sampleRateText)
 
     return this.withClient(flags.uri, async (client) => {
-      await setProfilingLevel(client.db(args.database), flags.level as ProfilingLevel, setOptions)
+      await setProfilingLevel(client.db(database), level as ProfilingLevel, setOptions)
 
-      const status = await readProfilingStatus(client.db(args.database))
+      const status = await readProfilingStatus(client.db(database))
       const description = describeProfilingLevel(status.level)
-      this.log(`数据库 ${args.database} 的 profiler 已开启: ${description}`)
+      this.log(`数据库 ${database} 的 profiler 已开启: ${description}`)
       this.log(`慢操作阈值 slowMs: ${status.slowMs}, 采样率 sampleRate: ${status.sampleRate}`)
 
-      return {database: args.database, description, ...status}
+      return {database, description, ...status}
     })
   }
 

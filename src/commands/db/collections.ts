@@ -10,7 +10,7 @@ export interface DbCollectionsResult {
 }
 
 export default class DbCollections extends BaseDbCommand {
-  static aliases = ['db:collections:ls']
+  static aliases = ['db:collections:ls', 'd:collections', 'd:cls']
   static description = '列出指定数据库下的所有集合'
   static examples = [
     '<%= config.bin %> <%= command.id %> app',
@@ -18,7 +18,7 @@ export default class DbCollections extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '要查看的数据库名', required: true}),
+    database: Args.string({description: '要查看的数据库名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -28,21 +28,23 @@ export default class DbCollections extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(DbCollections)
 
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+
     return this.withClient(flags.uri, async (client) => {
-      const collections = await client.db(args.database).listCollections({}, {nameOnly: true}).toArray()
+      const collections = await client.db(database).listCollections({}, {nameOnly: true}).toArray()
       const names = collections.map((collection) => collection.name).sort((left, right) => left.localeCompare(right))
 
       if (names.length === 0) {
-        this.log(`数据库 ${args.database} 下没有集合`)
-        return {collections: [], database: args.database}
+        this.log(`数据库 ${database} 下没有集合`)
+        return {collections: [], database}
       }
 
-      this.log(`数据库 ${args.database} 下共 ${names.length} 个集合:`)
+      this.log(`数据库 ${database} 下共 ${names.length} 个集合:`)
       for (const name of names) {
         this.log(`  ${name}`)
       }
 
-      return {collections: names, database: args.database}
+      return {collections: names, database}
     })
   }
 }

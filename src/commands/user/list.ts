@@ -19,12 +19,12 @@ export interface UserListResult {
 }
 
 export default class UserList extends BaseDbCommand {
-  static aliases = ['user:ls']
+  static aliases = ['user:ls', 'u:list', 'u:ls']
   static description = '列出指定数据库的用户, 加 --all 列出所有数据库的用户'
   static examples = ['<%= config.bin %> <%= command.id %> app', '<%= config.bin %> <%= command.id %> admin --all']
 
   static args = {
-    database: Args.string({description: '要查询的数据库名', required: true}),
+    database: Args.string({description: '要查询的数据库名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -35,9 +35,11 @@ export default class UserList extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(UserList)
 
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+
     return this.withClient(flags.uri, async (client) => {
       const rawResult = (await client
-        .db(args.database)
+        .db(database)
         .command({usersInfo: flags.all ? {forAllDBs: true} : 1})) as {users?: UserInfoSubset[]}
 
       const users = (rawResult.users ?? []).map((userInfo) => ({

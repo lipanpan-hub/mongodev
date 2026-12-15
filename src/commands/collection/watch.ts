@@ -13,12 +13,13 @@ export interface CollectionWatchResult {
 }
 
 export default class CollectionWatch extends BaseDbCommand {
+  static aliases = ['c:watch', 'c:w']
   static description = '实时监听单个集合的数据变更(需要副本集或分片集群), 按 Ctrl+C 结束'
   static examples = ['<%= config.bin %> <%= command.id %> app users']
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -31,10 +32,13 @@ export default class CollectionWatch extends BaseDbCommand {
     // change stream 是持续输出流, 无法塞进一次性的 --json 信封
     this.rejectInteractiveOnlyInJsonMode('collection watch 是持续输出的事件流, 不支持 --json')
 
-    return this.withClient(flags.uri, async (client) => {
-      const changeStream = client.db(args.database).collection(args.collection).watch<Document>()
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
 
-      this.log(`开始监听 ${args.database}.${args.collection} 的变更 (Ctrl+C 结束)`)
+    return this.withClient(flags.uri, async (client) => {
+      const changeStream = client.db(database).collection(collection).watch<Document>()
+
+      this.log(`开始监听 ${database}.${collection} 的变更 (Ctrl+C 结束)`)
       let eventCount = 0
       for await (const change of changeStream as AsyncIterable<ChangeStreamDocument<Document>>) {
         eventCount += 1
@@ -42,7 +46,7 @@ export default class CollectionWatch extends BaseDbCommand {
       }
 
       await changeStream.close()
-      return {collection: args.collection, database: args.database, eventCount}
+      return {collection, database, eventCount}
     })
   }
 }

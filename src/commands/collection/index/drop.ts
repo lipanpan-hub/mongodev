@@ -11,13 +11,14 @@ export interface IndexDropResult {
 }
 
 export default class IndexDrop extends BaseDbCommand {
+  static aliases = ['c:index:drop', 'c:id']
   static description = '删除集合上的指定索引(索引可重建, 不要求 --force)'
   static examples = ['<%= config.bin %> <%= command.id %> app users name_1']
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
-    name: Args.string({description: '要删除的索引名(用 collection indexes 查看)', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
+    name: Args.string({description: '要删除的索引名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -27,12 +28,16 @@ export default class IndexDrop extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(IndexDrop)
 
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const indexName = await this.resolveIndexName(args.name, database, collection, flags.uri)
+
     return this.withClient(flags.uri, async (client) => {
-      await client.db(args.database).collection(args.collection).dropIndex(args.name)
+      await client.db(database).collection(collection).dropIndex(indexName)
 
-      this.log(`已删除 ${args.database}.${args.collection} 上的索引 ${args.name}`)
+      this.log(`已删除 ${database}.${collection} 上的索引 ${indexName}`)
 
-      return {collection: args.collection, database: args.database, indexName: args.name}
+      return {collection, database, indexName}
     })
   }
 }

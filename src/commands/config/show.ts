@@ -11,7 +11,7 @@ export interface ConfigShowResult {
 }
 
 export default class ConfigShow extends BaseCommand {
-  static aliases = ['cf:ls', 'cf:show']
+  static aliases = ['cf:ls', 'cf:show', 'cf:cat']
   static description = '列出所有的配置'
   static examples = ['<%= config.bin %> <%= command.id %>']
 

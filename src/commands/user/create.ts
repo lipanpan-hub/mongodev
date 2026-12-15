@@ -1,4 +1,3 @@
-import * as inquirer from '@inquirer/prompts'
 import {Args, Flags} from '@oclif/core'
 
 import {BaseDbCommand, MONGO_URI_FLAG} from '../../lib/base-db-command.js'
@@ -13,6 +12,7 @@ export interface UserCreateResult {
 }
 
 export default class UserCreate extends BaseDbCommand {
+  static aliases = ['u:create', 'u:c']
   static description = '在指定数据库上创建用户, 省略 --password 时交互输入密码'
   static examples = [
     '<%= config.bin %> <%= command.id %> app appUser',
@@ -20,8 +20,8 @@ export default class UserCreate extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '用户所属的数据库(认证库)', required: true}),
-    username: Args.string({description: '用户名', required: true}),
+    database: Args.string({description: '用户所属的数据库(认证库), 省略时交互选择'}),
+    username: Args.string({description: '用户名, 省略时交互填写'}),
   }
 
   static flags = {
@@ -33,19 +33,27 @@ export default class UserCreate extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(UserCreate)
 
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const username = await this.resolveRequiredArg(args.username, {argName: 'username', description: '用户名'})
     if (!flags.password) {
-      this.rejectInteractionInJsonMode('<--password> 参数(--json 模式下不能交互输入密码)')
+      this.ensureInteractiveArg('password', '用户密码, 也可改用 --password 传入')
     }
 
-    const password = flags.password ?? (await inquirer.password({message: `请输入用户 ${args.username} 的密码:`}))
-    const roles = parseRolesArg(flags.roles, 'roles 角色列表')
+    const password = flags.password ?? (await this.picker.askPassword(`请输入用户 ${username} 的密码:`))
+    const rolesText = await this.resolveGuidedArg(
+      '角色列表, JSON 数组 (回车授予当前库 readWrite):',
+      flags.roles,
+      '["readWrite"]',
+      {isJson: true},
+    )
+    const roles = parseRolesArg(rolesText, 'roles 角色列表')
 
     return this.withClient(flags.uri, async (client) => {
-      await client.db(args.database).command({createUser: args.username, pwd: password, roles})
+      await client.db(database).command({createUser: username, pwd: password, roles})
 
-      this.log(`已在数据库 ${args.database} 创建用户 ${args.username}, 角色: ${flags.roles}`)
+      this.log(`已在数据库 ${database} 创建用户 ${username}, 角色: ${rolesText}`)
 
-      return {database: args.database, roles, username: args.username}
+      return {database, roles, username}
     })
   }
 }

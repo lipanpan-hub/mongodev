@@ -14,6 +14,7 @@ export interface CollectionInsertResult {
 }
 
 export default class CollectionInsert extends BaseDbCommand {
+  static aliases = ['c:insert', 'c:i']
   static description = '向集合插入文档, 传对象插入一条, 传对象数组批量插入'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users \'{"name": "foo", "age": 20}\'',
@@ -21,9 +22,9 @@ export default class CollectionInsert extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
-    document: Args.string({description: '要插入的文档, JSON/EJSON; 传数组表示批量插入', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
+    document: Args.string({description: '要插入的文档, JSON/EJSON; 传数组表示批量插入, 省略时交互填写'}),
   }
 
   static flags = {
@@ -33,18 +34,26 @@ export default class CollectionInsert extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionInsert)
 
-    const payload = parseEjsonText(args.document, 'document 文档')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const documentText = await this.resolveRequiredArg(args.document, {
+      argName: 'document',
+      description: '要插入的文档 (JSON/EJSON, 传数组表示批量插入)',
+      isJson: true,
+    })
+
+    const payload = parseEjsonText(documentText, 'document 文档')
 
     return this.withClient(flags.uri, async (client) => {
-      const collection = client.db(args.database).collection(args.collection)
+      const targetCollection = client.db(database).collection(collection)
 
       // #region 批量插入: 输入是数组
       if (Array.isArray(payload)) {
-        const result: InsertManyResult = await collection.insertMany(payload as Document[])
-        this.log(`已向 ${args.database}.${args.collection} 插入 ${result.insertedCount} 条文档`)
+        const result: InsertManyResult = await targetCollection.insertMany(payload as Document[])
+        this.log(`已向 ${database}.${collection} 插入 ${result.insertedCount} 条文档`)
         return {
-          collection: args.collection,
-          database: args.database,
+          collection,
+          database,
           insertedCount: result.insertedCount,
           insertedIds: result.insertedIds,
         }
@@ -56,11 +65,11 @@ export default class CollectionInsert extends BaseDbCommand {
         this.error('document 必须是 JSON 对象或对象数组')
       }
 
-      const result: InsertOneResult = await collection.insertOne(payload as Document)
-      this.log(`已向 ${args.database}.${args.collection} 插入 1 条文档, _id=${String(result.insertedId)}`)
+      const result: InsertOneResult = await targetCollection.insertOne(payload as Document)
+      this.log(`已向 ${database}.${collection} 插入 1 条文档, _id=${String(result.insertedId)}`)
       return {
-        collection: args.collection,
-        database: args.database,
+        collection,
+        database,
         insertedCount: 1,
         insertedIds: [result.insertedId],
       }

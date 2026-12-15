@@ -15,6 +15,7 @@ export interface CollectionExplainResult {
 }
 
 export default class CollectionExplain extends BaseDbCommand {
+  static aliases = ['c:explain', 'c:ex']
   static description = '查看查询的执行计划(executionStats), 用于判断是否走了索引'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users --filter \'{"age": {"$gte": 18}}\'',
@@ -22,8 +23,8 @@ export default class CollectionExplain extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -35,19 +36,24 @@ export default class CollectionExplain extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionExplain)
 
-    const filter = parseEjsonObject(flags.filter, 'filter 过滤条件')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const filterText = await this.resolveGuidedArg('过滤条件, JSON 对象:', flags.filter, '{}', {isJson: true})
+    const sortText = await this.resolveGuidedArg('排序条件, JSON 对象 (回车不排序):', flags.sort, '', {isJson: true})
+
+    const filter = parseEjsonObject(filterText || '{}', 'filter 过滤条件')
     const options: FindOptions = {}
-    if (flags.sort) options.sort = parseEjsonObject(flags.sort, 'sort 排序条件') as Sort
+    if (sortText) options.sort = parseEjsonObject(sortText, 'sort 排序条件') as Sort
 
     return this.withClient(flags.uri, async (client) => {
-      const collection = client.db(args.database).collection(args.collection)
+      const targetCollection = client.db(database).collection(collection)
       // eslint-disable-next-line unicorn/no-array-callback-reference, unicorn/no-array-method-this-argument -- 这是 mongodb 的 find(过滤条件, 选项), 不是 Array#find
-      const plan = (await collection.find(filter as Filter<Document>, options).explain('executionStats')) as Document
+      const plan = (await targetCollection.find(filter as Filter<Document>, options).explain('executionStats')) as Document
 
       const executionStats = (plan.executionStats ?? {}) as Document
       const stages = this.collectStages((plan.queryPlanner as Document | undefined)?.winningPlan)
 
-      this.log(`${args.database}.${args.collection} 执行计划:`)
+      this.log(`${database}.${collection} 执行计划:`)
       this.log(`  返回文档: ${executionStats.nReturned ?? 0}`)
       this.log(`  执行耗时: ${executionStats.executionTimeMillis ?? 0}ms`)
       this.log(`  扫描索引键: ${executionStats.totalKeysExamined ?? 0}, 扫描文档: ${executionStats.totalDocsExamined ?? 0}`)
@@ -58,7 +64,7 @@ export default class CollectionExplain extends BaseDbCommand {
         this.warn('执行计划包含 COLLSCAN(全表扫描), 建议为过滤字段建立索引')
       }
 
-      return {collection: args.collection, database: args.database, executionStats, stages}
+      return {collection, database, executionStats, stages}
     })
   }
 

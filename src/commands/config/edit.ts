@@ -5,7 +5,7 @@ import {BaseCommand, type CommandResult} from '../../lib/base-command.js'
 import {ToolConfigManager, editConfigTui, ExternalEditor} from '../../lib/config/index.js'
 
 export default class ConfigEdit extends BaseCommand {
-  static aliases = ["cf:edit"]
+  static aliases = ['cf:edit', 'cf:e']
   static description = '编辑用户配置文件, 默认启动内置 TUI 编辑器, 也可选择系统中的外部编辑器'
 
   static examples = ['<%= config.bin %> <%= command.id %>', '<%= config.bin %> <%= command.id %> --editor']

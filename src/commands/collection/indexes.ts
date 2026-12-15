@@ -12,12 +12,13 @@ export interface CollectionIndexesResult {
 }
 
 export default class CollectionIndexes extends BaseDbCommand {
+  static aliases = ['c:indexes', 'c:idx']
   static description = '列出指定集合的所有索引'
   static examples = ['<%= config.bin %> <%= command.id %> app users']
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -27,16 +28,19 @@ export default class CollectionIndexes extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionIndexes)
 
-    return this.withClient(flags.uri, async (client) => {
-      const indexes = await client.db(args.database).collection(args.collection).indexes()
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
 
-      this.log(`${args.database}.${args.collection} 共 ${indexes.length} 个索引:`)
+    return this.withClient(flags.uri, async (client) => {
+      const indexes = await client.db(database).collection(collection).indexes()
+
+      this.log(`${database}.${collection} 共 ${indexes.length} 个索引:`)
       for (const index of indexes) {
         const uniqueHint = index.unique ? ' (唯一)' : ''
         this.log(`  ${index.name}: ${JSON.stringify(index.key)}${uniqueHint}`)
       }
 
-      return {collection: args.collection, database: args.database, indexes}
+      return {collection, database, indexes}
     })
   }
 }

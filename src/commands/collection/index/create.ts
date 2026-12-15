@@ -13,6 +13,7 @@ export interface IndexCreateResult {
 }
 
 export default class IndexCreate extends BaseDbCommand {
+  static aliases = ['c:index:create', 'c:ic']
   static description = '为集合创建索引'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users \'{"name": 1}\'',
@@ -21,9 +22,9 @@ export default class IndexCreate extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
-    keys: Args.string({description: '索引键, JSON 对象, 1 升序 -1 降序', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
+    keys: Args.string({description: '索引键, JSON 对象, 1 升序 -1 降序, 省略时交互填写'}),
   }
 
   static flags = {
@@ -37,26 +38,38 @@ export default class IndexCreate extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(IndexCreate)
 
-    const keys = parseEjsonObject(args.keys, 'keys 索引键')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const keysText = await this.resolveRequiredArg(args.keys, {
+      argName: 'keys',
+      description: '索引键 (JSON 对象, 1 升序 -1 降序, 如 {"name": 1})',
+      isJson: true,
+    })
+    const name = await this.resolveGuidedArg('索引名 (回车由 MongoDB 自动生成):', flags.name, '')
+    const isUnique = await this.resolveGuidedConfirm('是否创建唯一索引 (禁止重复值)?', flags.unique)
+    const isSparse = await this.resolveGuidedConfirm('是否创建稀疏索引 (只索引包含该字段的文档)?', flags.sparse)
+    const ttl = await this.resolveGuidedNumber('TTL 过期秒数 (回车不启用 TTL):', flags.ttl)
+
+    const keys = parseEjsonObject(keysText, 'keys 索引键')
     if (Object.keys(keys).length === 0) {
       this.error('keys 不能为空对象, 例如 \'{"name": 1}\'')
     }
 
     const options: CreateIndexesOptions = {}
-    if (flags.name) options.name = flags.name
-    if (flags.unique) options.unique = true
-    if (flags.sparse) options.sparse = true
-    if (flags.ttl !== undefined) options.expireAfterSeconds = flags.ttl
+    if (name) options.name = name
+    if (isUnique) options.unique = true
+    if (isSparse) options.sparse = true
+    if (ttl !== undefined) options.expireAfterSeconds = ttl
 
     return this.withClient(flags.uri, async (client) => {
       const indexName = await client
-        .db(args.database)
-        .collection(args.collection)
+        .db(database)
+        .collection(collection)
         .createIndex(keys as IndexSpecification, options)
 
-      this.log(`已在 ${args.database}.${args.collection} 创建索引 ${indexName}: ${JSON.stringify(keys)}`)
+      this.log(`已在 ${database}.${collection} 创建索引 ${indexName}: ${JSON.stringify(keys)}`)
 
-      return {collection: args.collection, database: args.database, indexName}
+      return {collection, database, indexName}
     })
   }
 }

@@ -26,6 +26,7 @@ export interface DbStatusResult {
 }
 
 export default class DbStatus extends BaseDbCommand {
+  static aliases = ['d:status', 'd:st']
   static description = '查看 MongoDB 服务端运行状态: 版本、运行时长、连接数、内存与读写计数'
   static examples = ['<%= config.bin %> <%= command.id %>']
 

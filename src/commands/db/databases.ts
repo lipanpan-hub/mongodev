@@ -9,7 +9,7 @@ export interface DbDatabasesResult {
 }
 
 export default class DbDatabases extends BaseDbCommand {
-  static aliases = ['db:ls']
+  static aliases = ['db:ls', 'd:databases', 'd:ls']
   static description = '列出当前连接下所有数据库及其占用的磁盘空间'
   static examples = ['<%= config.bin %> <%= command.id %>', '<%= config.bin %> <%= command.id %> --uri mongodb://localhost:27017']
 

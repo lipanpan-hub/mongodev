@@ -14,6 +14,7 @@ export interface CollectionFindResult {
 }
 
 export default class CollectionFind extends BaseDbCommand {
+  static aliases = ['c:find', 'c:f']
   static description = '按条件查询集合中的文档, 结果以 EJSON 输出'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users',
@@ -22,8 +23,8 @@ export default class CollectionFind extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -37,25 +38,35 @@ export default class CollectionFind extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionFind)
 
-    const filter = parseEjsonObject(flags.filter, 'filter 过滤条件')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    // 引导模式下依次确认常用可选项, 已显式传参时不会重复询问
+    const filterText = await this.resolveGuidedArg('过滤条件, JSON 对象:', flags.filter, '{}', {isJson: true})
+    const limit = await this.resolveGuidedNumber('最多返回的文档数 (0 表示不限制):', flags.limit, 10)
+    const sortText = await this.resolveGuidedArg('排序条件, JSON 对象 (回车不排序):', flags.sort, '', {isJson: true})
+    const projectionText = await this.resolveGuidedArg('字段投影, JSON 对象 (回车返回全部字段):', flags.projection, '', {
+      isJson: true,
+    })
+
+    const filter = parseEjsonObject(filterText || '{}', 'filter 过滤条件')
     const options: FindOptions = {}
-    if (flags.limit > 0) options.limit = flags.limit
-    if (flags.sort) options.sort = parseEjsonObject(flags.sort, 'sort 排序条件') as Sort
-    if (flags.projection) options.projection = parseEjsonObject(flags.projection, 'projection 字段投影')
+    if (limit > 0) options.limit = limit
+    if (sortText) options.sort = parseEjsonObject(sortText, 'sort 排序条件') as Sort
+    if (projectionText) options.projection = parseEjsonObject(projectionText, 'projection 字段投影')
 
     return this.withClient(flags.uri, async (client) => {
-      const collection = client.db(args.database).collection(args.collection)
+      const targetCollection = client.db(database).collection(collection)
       // eslint-disable-next-line unicorn/no-array-callback-reference, unicorn/no-array-method-this-argument -- 这里是 mongodb 的 find(过滤条件, 选项), 不是 Array#find
-      const documents = await collection.find(filter as Filter<Document>, options).toArray()
+      const documents = await targetCollection.find(filter as Filter<Document>, options).toArray()
 
       if (documents.length === 0) {
-        this.log(`${args.database}.${args.collection} 中没有匹配的文档`)
+        this.log(`${database}.${collection} 中没有匹配的文档`)
       } else {
-        this.log(`${args.database}.${args.collection} 命中 ${documents.length} 条文档:`)
+        this.log(`${database}.${collection} 命中 ${documents.length} 条文档:`)
         this.log(stringifyEjson(documents))
       }
 
-      return {collection: args.collection, count: documents.length, database: args.database, documents}
+      return {collection, count: documents.length, database, documents}
     })
   }
 }

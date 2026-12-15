@@ -12,13 +12,14 @@ export interface UserRevokeResult {
 }
 
 export default class UserRevoke extends BaseDbCommand {
+  static aliases = ['u:revoke', 'u:rv']
   static description = '撤销用户的指定角色(不影响其他角色)'
   static examples = ['<%= config.bin %> <%= command.id %> app appUser \'[{"role": "readWrite", "db": "app"}]\'']
 
   static args = {
-    database: Args.string({description: '用户所属的数据库(认证库)', required: true}),
-    username: Args.string({description: '用户名', required: true}),
-    roles: Args.string({description: '要撤销的角色, JSON 数组', required: true}),
+    database: Args.string({description: '用户所属的数据库(认证库), 省略时交互选择'}),
+    username: Args.string({description: '用户名, 省略时交互选择'}),
+    roles: Args.string({description: '要撤销的角色, JSON 数组, 省略时交互填写'}),
   }
 
   static flags = {
@@ -28,14 +29,22 @@ export default class UserRevoke extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(UserRevoke)
 
-    const roles = parseRolesArg(args.roles, 'roles 角色列表')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const username = await this.resolveUsername(args.username, database, flags.uri)
+    const rolesText = await this.resolveRequiredArg(args.roles, {
+      argName: 'roles',
+      description: '要撤销的角色 (JSON 数组, 如 [{"role": "readWrite", "db": "app"}])',
+      isJson: true,
+    })
+
+    const roles = parseRolesArg(rolesText, 'roles 角色列表')
 
     return this.withClient(flags.uri, async (client) => {
-      await client.db(args.database).command({revokeRolesFromUser: args.username, roles})
+      await client.db(database).command({revokeRolesFromUser: username, roles})
 
-      this.log(`已撤销用户 ${args.username}@${args.database} 的角色: ${args.roles}`)
+      this.log(`已撤销用户 ${username}@${database} 的角色: ${rolesText}`)
 
-      return {database: args.database, roles, username: args.username}
+      return {database, roles, username}
     })
   }
 }

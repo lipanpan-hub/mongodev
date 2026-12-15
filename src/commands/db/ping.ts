@@ -11,6 +11,7 @@ export interface DbPingResult {
 }
 
 export default class DbPing extends BaseDbCommand {
+  static aliases = ['d:ping', 'd:pg']
   static description = '测试 MongoDB 连接是否可用, 并返回服务端版本与往返延迟'
   static examples = [
     '<%= config.bin %> <%= command.id %>',

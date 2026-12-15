@@ -9,11 +9,12 @@ export interface DbDropResult {
 }
 
 export default class DbDrop extends BaseDbCommand {
+  static aliases = ['d:drop', 'd:dp']
   static description = '删除整个数据库(含全部集合), 必须显式加 --force'
   static examples = ['<%= config.bin %> <%= command.id %> app --force']
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -24,19 +25,21 @@ export default class DbDrop extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(DbDrop)
 
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+
     if (!flags.force) {
-      this.error(`删除数据库 ${args.database} 不可恢复, 确认请再加 --force`)
+      this.error(`删除数据库 ${database} 不可恢复, 确认请再加 --force`)
     }
 
     return this.withClient(flags.uri, async (client) => {
-      const isDropped = await client.db(args.database).dropDatabase()
+      const isDropped = await client.db(database).dropDatabase()
       if (!isDropped) {
-        this.error(`数据库 ${args.database} 不存在`)
+        this.error(`数据库 ${database} 不存在`)
       }
 
-      this.log(`已删除数据库 ${args.database}`)
+      this.log(`已删除数据库 ${database}`)
 
-      return {database: args.database}
+      return {database}
     })
   }
 }

@@ -14,6 +14,7 @@ export interface CollectionAggregateResult {
 }
 
 export default class CollectionAggregate extends BaseDbCommand {
+  static aliases = ['c:aggregate', 'c:agg']
   static description = '执行聚合管道, 结果以 EJSON 输出'
   static examples = [
     '<%= config.bin %> <%= command.id %> app users \'[{"$match": {"age": {"$gt": 18}}}, {"$group": {"_id": "$city", "total": {"$sum": 1}}}]\'',
@@ -21,9 +22,9 @@ export default class CollectionAggregate extends BaseDbCommand {
   ]
 
   static args = {
-    database: Args.string({description: '数据库名', required: true}),
-    collection: Args.string({description: '集合名', required: true}),
-    pipeline: Args.string({description: '聚合管道, JSON 数组, 每个元素是一个 stage', required: true}),
+    database: Args.string({description: '数据库名, 省略时交互选择'}),
+    collection: Args.string({description: '集合名, 省略时交互选择'}),
+    pipeline: Args.string({description: '聚合管道, JSON 数组, 每个元素是一个 stage, 省略时交互填写'}),
   }
 
   static flags = {
@@ -34,22 +35,32 @@ export default class CollectionAggregate extends BaseDbCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(CollectionAggregate)
 
-    const parsedPipeline = parseEjsonText(args.pipeline, 'pipeline 聚合管道')
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
+    const pipelineText = await this.resolveRequiredArg(args.pipeline, {
+      argName: 'pipeline',
+      defaultValue: '[]',
+      description: '聚合管道 (JSON 数组, 如 [{"$match": {"age": {"$gt": 18}}}])',
+      isJson: true,
+    })
+    const limit = await this.resolveGuidedNumber('最多返回的文档数 (0 表示不限制):', flags.limit, 20)
+
+    const parsedPipeline = parseEjsonText(pipelineText, 'pipeline 聚合管道')
     if (!Array.isArray(parsedPipeline)) {
       this.error('pipeline 必须是 JSON 数组, 例如 \'[{"$match": {"age": {"$gt": 18}}}]\'')
     }
 
     // 末尾补一个 $limit, 避免一次拉回整表结果
     const stages = [...(parsedPipeline as Document[])]
-    if (flags.limit > 0) stages.push({$limit: flags.limit})
+    if (limit > 0) stages.push({$limit: limit})
 
     return this.withClient(flags.uri, async (client) => {
-      const documents = await client.db(args.database).collection(args.collection).aggregate(stages).toArray()
+      const documents = await client.db(database).collection(collection).aggregate(stages).toArray()
 
-      this.log(`${args.database}.${args.collection} 聚合结果 ${documents.length} 条:`)
+      this.log(`${database}.${collection} 聚合结果 ${documents.length} 条:`)
       this.log(stringifyEjson(documents))
 
-      return {collection: args.collection, count: documents.length, database: args.database, documents}
+      return {collection, count: documents.length, database, documents}
     })
   }
 }

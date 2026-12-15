@@ -5,7 +5,7 @@ import {Args, Flags} from '@oclif/core'
 import {BaseCommand, type CommandResult} from '../../lib/base-command.js'
 import {MONGO_URI_FLAG} from '../../lib/base-db-command.js'
 import {ToolConfigManager} from '../../lib/config/index.js'
-import {maskUri, MongoToolsRunner, resolveMongoUri} from '../../lib/mongo/index.js'
+import {maskUri, MongoToolsRunner} from '../../lib/mongo/index.js'
 
 // --json 模式下 data 字段的结构
 export interface BackupDumpResult {
@@ -17,6 +17,7 @@ export interface BackupDumpResult {
 }
 
 export default class BackupDump extends BaseCommand {
+  static aliases = ['bk:dump', 'bk:d']
   static description = '用 mongodump 备份指定数据库(需要 MongoDB Database Tools)'
   static examples = [
     '<%= config.bin %> <%= command.id %> app',
@@ -25,7 +26,7 @@ export default class BackupDump extends BaseCommand {
   ]
 
   static args = {
-    database: Args.string({description: '要备份的数据库名', required: true}),
+    database: Args.string({description: '要备份的数据库名, 省略时交互选择'}),
   }
 
   static flags = {
@@ -38,22 +39,33 @@ export default class BackupDump extends BaseCommand {
   public async run(): Promise<CommandResult> {
     const {args, flags} = await this.parse(BackupDump)
 
+    const database = await this.resolveDatabaseName(args.database, flags.uri)
+    const collection = await this.resolveGuidedArg('只备份指定集合 (回车备份整个库):', flags.collection, '')
+    const isGzipped = await this.resolveGuidedConfirm('是否启用 gzip 压缩 (恢复时需带同样参数)?', flags.gzip)
+    const out = await this.resolveGuidedArg('输出目录 (回车使用默认目录):', flags.out, '')
+
     const profile = ToolConfigManager.fromConfigDir(this.config.configDir).getCurrentProfile()
-    const uri = resolveMongoUri(flags.uri, profile?.uri)
-    const outputPath = flags.out ?? join(profile?.documentsPath ?? ToolConfigManager.ensureDocumentsDir(), 'backups', this.buildBackupDirName(args.database))
+    const uri = this.resolveMongoUri(flags.uri)
+    const outputPath =
+      out ||
+      join(
+        profile?.documentsPath ?? ToolConfigManager.ensureDocumentsDir(),
+        'backups',
+        this.buildBackupDirName(database),
+      )
 
-    const toolArgs = [`--uri=${uri}`, `--db=${args.database}`, `--out=${outputPath}`]
-    if (flags.collection) toolArgs.push(`--collection=${flags.collection}`)
-    if (flags.gzip) toolArgs.push('--gzip')
+    const toolArgs = [`--uri=${uri}`, `--db=${database}`, `--out=${outputPath}`]
+    if (collection) toolArgs.push(`--collection=${collection}`)
+    if (isGzipped) toolArgs.push('--gzip')
 
-    this.log(`开始备份 ${args.database} 到 ${outputPath}`)
+    this.log(`开始备份 ${database} 到 ${outputPath}`)
     await MongoToolsRunner.locate('mongodump').run(toolArgs, this.jsonEnabled())
     this.log(`备份完成: ${outputPath}`)
 
     return {
-      collection: flags.collection,
-      database: args.database,
-      isGzipped: flags.gzip,
+      collection: collection || undefined,
+      database,
+      isGzipped,
       outputPath,
       uri: maskUri(uri),
     }
