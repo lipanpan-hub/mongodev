@@ -23,6 +23,17 @@ export function maskUri(uri: string): string {
 }
 
 /**
+ * 按优先级解析连接串: --uri 参数 > 配置档案的 uri > 本机默认连接串。
+ *
+ * @param uriFlag - 命令行 --uri 参数值
+ * @param profileUri - 当前配置档案里的 uri
+ * @returns 最终使用的连接串
+ */
+export function resolveMongoUri(uriFlag: string | undefined, profileUri: string | undefined): string {
+  return uriFlag || profileUri || DEFAULT_MONGO_URI
+}
+
+/**
  * MongoDB 连接门面(Facade)。
  *
  * 封装驱动 MongoClient 的建连/关闭生命周期与连接串校验, 命令层只需关心"拿到 client 做什么",

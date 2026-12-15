@@ -73,6 +73,9 @@
     ],
     "topicSeparator": " ",
     "topics": {
+      "backup": {
+        "description": "用 mongodump / mongorestore 备份与恢复数据库"
+      },
       "collection": {
         "description": "集合内文档的查询、写入与索引管理"
       },
@@ -84,6 +87,9 @@
       },
       "profiler": {
         "description": "数据库 profiler 的开关、慢操作查询与记录清理"
+      },
+      "user": {
+        "description": "数据库用户的创建、删除与角色授权管理"
       }
     },
     "nsisCustomization": "nsis/nsis.nsi",

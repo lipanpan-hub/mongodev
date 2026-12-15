@@ -3,7 +3,7 @@ import {type MongoClient} from 'mongodb'
 
 import {BaseCommand} from './base-command.js'
 import {ToolConfigManager} from './config/index.js'
-import {DEFAULT_MONGO_URI, MongoConnection} from './mongo/index.js'
+import {MongoConnection, resolveMongoUri} from './mongo/index.js'
 
 // 各 db 命令共用的连接串参数定义, 由子类放进自己的 static flags
 export const MONGO_URI_FLAG = Flags.string({
@@ -37,10 +37,9 @@ export abstract class BaseDbCommand extends BaseCommand {
   // 连接串优先级: --uri 参数 > 当前配置档案的 uri > 本机默认连接串
   private resolveConnection(uriFlag: string | undefined): MongoConnection {
     const profile = ToolConfigManager.fromConfigDir(this.config.configDir).getCurrentProfile()
-    const uri = uriFlag || profile?.uri || DEFAULT_MONGO_URI
 
     try {
-      return MongoConnection.fromUri(uri)
+      return MongoConnection.fromUri(resolveMongoUri(uriFlag, profile?.uri))
     } catch (error) {
       this.error((error as Error).message)
     }

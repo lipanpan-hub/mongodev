@@ -1,6 +1,6 @@
 // mongo 模块统一导出入口（Barrel）
 export {formatChangeEvent} from './changestream.js'
-export {DEFAULT_MONGO_URI, maskUri, MongoConnection} from './connection.js'
+export {DEFAULT_MONGO_URI, maskUri, MongoConnection, resolveMongoUri} from './connection.js'
 export {parseEjsonObject, parseEjsonText, stringifyEjson} from './ejson.js'
 export {formatBytes} from './format.js'
 export {
@@ -15,3 +15,5 @@ export {
   type SetProfilingOptions,
   type SlowQueryOptions,
 } from './profiler.js'
+export {type MongoToolName, MongoToolsRunner} from './tools-runner.js'
+export {formatRoles, type MongoRoleInfo, type MongoRoleInput, parseRolesArg} from './users.js'
