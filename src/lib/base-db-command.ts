@@ -7,8 +7,8 @@ import {MongoConnection} from './mongo/index.js'
 // 各 db 命令共用的连接串参数定义, 由子类放进自己的 static flags
 export const MONGO_URI_FLAG = Flags.string({
   char: 'u',
-  description: 'MongoDB 连接串, 省略时取当前配置档案的 uri (可用 mgd config edit 维护)',
-  env: 'MGD_MONGODB_URI',
+  description: 'MongoDB 连接串, 省略时取当前配置档案的 uri (可用 mg config edit 维护)',
+  env: 'MG_MONGODB_URI',
 })
 
 /**

@@ -35,7 +35,7 @@ export default class ProfilerClear extends BaseDbCommand {
       // profiling 开启时 MongoDB 不允许删除 system.profile, 先给出可执行的提示
       const status = await readProfilingStatus(targetDatabase)
       if (status.level !== 0) {
-        this.error(`数据库 ${database} 的 profiler 正在运行, 请先执行 "mgd profiler disable ${database}" 再清空`)
+        this.error(`数据库 ${database} 的 profiler 正在运行, 请先执行 "mg profiler disable ${database}" 再清空`)
       }
 
       const hasProfileCollection = await targetDatabase.listCollections({name: 'system.profile'}).hasNext()

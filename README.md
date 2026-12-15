@@ -17,39 +17,39 @@ a cli tool for mongodb dev
 <!-- usage -->
 ```sh-session
 $ npm install -g @lppx/mongodev
-$ mgd COMMAND
+$ mg COMMAND
 running command...
-$ mgd (--version)
+$ mg (--version)
 @lppx/mongodev/0.0.0 win32-x64 node-v24.22.2
-$ mgd --help [COMMAND]
+$ mg --help [COMMAND]
 USAGE
-  $ mgd COMMAND
+  $ mg COMMAND
 ...
 ```
 <!-- usagestop -->
 # Commands
 <!-- commands -->
-* [`mgd hello PERSON`](#mgd-hello-person)
-* [`mgd hello world`](#mgd-hello-world)
-* [`mgd help [COMMAND]`](#mgd-help-command)
-* [`mgd plugins`](#mgd-plugins)
-* [`mgd plugins add PLUGIN`](#mgd-plugins-add-plugin)
-* [`mgd plugins:inspect PLUGIN...`](#mgd-pluginsinspect-plugin)
-* [`mgd plugins install PLUGIN`](#mgd-plugins-install-plugin)
-* [`mgd plugins link PATH`](#mgd-plugins-link-path)
-* [`mgd plugins remove [PLUGIN]`](#mgd-plugins-remove-plugin)
-* [`mgd plugins reset`](#mgd-plugins-reset)
-* [`mgd plugins uninstall [PLUGIN]`](#mgd-plugins-uninstall-plugin)
-* [`mgd plugins unlink [PLUGIN]`](#mgd-plugins-unlink-plugin)
-* [`mgd plugins update`](#mgd-plugins-update)
+* [`mg hello PERSON`](#mg-hello-person)
+* [`mg hello world`](#mg-hello-world)
+* [`mg help [COMMAND]`](#mg-help-command)
+* [`mg plugins`](#mg-plugins)
+* [`mg plugins add PLUGIN`](#mg-plugins-add-plugin)
+* [`mg plugins:inspect PLUGIN...`](#mg-pluginsinspect-plugin)
+* [`mg plugins install PLUGIN`](#mg-plugins-install-plugin)
+* [`mg plugins link PATH`](#mg-plugins-link-path)
+* [`mg plugins remove [PLUGIN]`](#mg-plugins-remove-plugin)
+* [`mg plugins reset`](#mg-plugins-reset)
+* [`mg plugins uninstall [PLUGIN]`](#mg-plugins-uninstall-plugin)
+* [`mg plugins unlink [PLUGIN]`](#mg-plugins-unlink-plugin)
+* [`mg plugins update`](#mg-plugins-update)
 
-## `mgd hello PERSON`
+## `mg hello PERSON`
 
 Say hello
 
 ```
 USAGE
-  $ mgd hello PERSON -f <value>
+  $ mg hello PERSON -f <value>
 
 ARGUMENTS
   PERSON  Person to say hello to
@@ -61,37 +61,37 @@ DESCRIPTION
   Say hello
 
 EXAMPLES
-  $ mgd hello friend --from oclif
+  $ mg hello friend --from oclif
   hello friend from oclif! (./src/commands/hello/index.ts)
 ```
 
 _See code: [src/commands/hello/index.ts](https://github.com/lipanpan-hub/mongodev/blob/v0.0.0/src/commands/hello/index.ts)_
 
-## `mgd hello world`
+## `mg hello world`
 
 Say hello world
 
 ```
 USAGE
-  $ mgd hello world
+  $ mg hello world
 
 DESCRIPTION
   Say hello world
 
 EXAMPLES
-  $ mgd hello world
+  $ mg hello world
   hello world! (./src/commands/hello/world.ts)
 ```
 
 _See code: [src/commands/hello/world.ts](https://github.com/lipanpan-hub/mongodev/blob/v0.0.0/src/commands/hello/world.ts)_
 
-## `mgd help [COMMAND]`
+## `mg help [COMMAND]`
 
-Display help for mgd.
+Display help for mg.
 
 ```
 USAGE
-  $ mgd help [COMMAND...] [-n]
+  $ mg help [COMMAND...] [-n]
 
 ARGUMENTS
   [COMMAND...]  Command to show help for.
@@ -100,18 +100,18 @@ FLAGS
   -n, --nested-commands  Include all nested commands in the output.
 
 DESCRIPTION
-  Display help for mgd.
+  Display help for mg.
 ```
 
 _See code: [@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/6.3.0/src/commands/help.ts)_
 
-## `mgd plugins`
+## `mg plugins`
 
 List installed plugins.
 
 ```
 USAGE
-  $ mgd plugins [--json] [--core]
+  $ mg plugins [--json] [--core]
 
 FLAGS
   --core  Show core plugins.
@@ -123,18 +123,18 @@ DESCRIPTION
   List installed plugins.
 
 EXAMPLES
-  $ mgd plugins
+  $ mg plugins
 ```
 
 _See code: [@oclif/plugin-plugins](https://github.com/oclif/plugin-plugins/blob/5.5.2/src/commands/plugins/index.ts)_
 
-## `mgd plugins add PLUGIN`
+## `mg plugins add PLUGIN`
 
-Installs a plugin into mgd.
+Installs a plugin into mg.
 
 ```
 USAGE
-  $ mgd plugins add PLUGIN... [--json] [-f] [-h] [-s | -v]
+  $ mg plugins add PLUGIN... [--json] [-f] [-h] [-s | -v]
 
 ARGUMENTS
   PLUGIN...  Plugin to install.
@@ -149,39 +149,39 @@ GLOBAL FLAGS
   --json  Format output as json.
 
 DESCRIPTION
-  Installs a plugin into mgd.
+  Installs a plugin into mg.
 
   Uses npm to install plugins.
 
   Installation of a user-installed plugin will override a core plugin.
 
-  Use the MGD_NPM_LOG_LEVEL environment variable to set the npm loglevel.
-  Use the MGD_NPM_REGISTRY environment variable to set the npm registry.
+  Use the MG_NPM_LOG_LEVEL environment variable to set the npm loglevel.
+  Use the MG_NPM_REGISTRY environment variable to set the npm registry.
 
 ALIASES
-  $ mgd plugins add
+  $ mg plugins add
 
 EXAMPLES
   Install a plugin from npm registry.
 
-    $ mgd plugins add myplugin
+    $ mg plugins add myplugin
 
   Install a plugin from a github url.
 
-    $ mgd plugins add https://github.com/someuser/someplugin
+    $ mg plugins add https://github.com/someuser/someplugin
 
   Install a plugin from a github slug.
 
-    $ mgd plugins add someuser/someplugin
+    $ mg plugins add someuser/someplugin
 ```
 
-## `mgd plugins:inspect PLUGIN...`
+## `mg plugins:inspect PLUGIN...`
 
 Displays installation properties of a plugin.
 
 ```
 USAGE
-  $ mgd plugins inspect PLUGIN...
+  $ mg plugins inspect PLUGIN...
 
 ARGUMENTS
   PLUGIN...  [default: .] Plugin to inspect.
@@ -197,18 +197,18 @@ DESCRIPTION
   Displays installation properties of a plugin.
 
 EXAMPLES
-  $ mgd plugins inspect myplugin
+  $ mg plugins inspect myplugin
 ```
 
 _See code: [@oclif/plugin-plugins](https://github.com/oclif/plugin-plugins/blob/5.5.2/src/commands/plugins/inspect.ts)_
 
-## `mgd plugins install PLUGIN`
+## `mg plugins install PLUGIN`
 
-Installs a plugin into mgd.
+Installs a plugin into mg.
 
 ```
 USAGE
-  $ mgd plugins install PLUGIN... [--json] [-f] [-h] [-s | -v]
+  $ mg plugins install PLUGIN... [--json] [-f] [-h] [-s | -v]
 
 ARGUMENTS
   PLUGIN...  Plugin to install.
@@ -223,41 +223,41 @@ GLOBAL FLAGS
   --json  Format output as json.
 
 DESCRIPTION
-  Installs a plugin into mgd.
+  Installs a plugin into mg.
 
   Uses npm to install plugins.
 
   Installation of a user-installed plugin will override a core plugin.
 
-  Use the MGD_NPM_LOG_LEVEL environment variable to set the npm loglevel.
-  Use the MGD_NPM_REGISTRY environment variable to set the npm registry.
+  Use the MG_NPM_LOG_LEVEL environment variable to set the npm loglevel.
+  Use the MG_NPM_REGISTRY environment variable to set the npm registry.
 
 ALIASES
-  $ mgd plugins add
+  $ mg plugins add
 
 EXAMPLES
   Install a plugin from npm registry.
 
-    $ mgd plugins install myplugin
+    $ mg plugins install myplugin
 
   Install a plugin from a github url.
 
-    $ mgd plugins install https://github.com/someuser/someplugin
+    $ mg plugins install https://github.com/someuser/someplugin
 
   Install a plugin from a github slug.
 
-    $ mgd plugins install someuser/someplugin
+    $ mg plugins install someuser/someplugin
 ```
 
 _See code: [@oclif/plugin-plugins](https://github.com/oclif/plugin-plugins/blob/5.5.2/src/commands/plugins/install.ts)_
 
-## `mgd plugins link PATH`
+## `mg plugins link PATH`
 
 Links a plugin into the CLI for development.
 
 ```
 USAGE
-  $ mgd plugins link PATH [-h] [--install] [-v]
+  $ mg plugins link PATH [-h] [--install] [-v]
 
 ARGUMENTS
   PATH  [default: .] path to plugin
@@ -277,18 +277,18 @@ DESCRIPTION
 
 
 EXAMPLES
-  $ mgd plugins link myplugin
+  $ mg plugins link myplugin
 ```
 
 _See code: [@oclif/plugin-plugins](https://github.com/oclif/plugin-plugins/blob/5.5.2/src/commands/plugins/link.ts)_
 
-## `mgd plugins remove [PLUGIN]`
+## `mg plugins remove [PLUGIN]`
 
 Removes a plugin from the CLI.
 
 ```
 USAGE
-  $ mgd plugins remove [PLUGIN...] [-h] [-v]
+  $ mg plugins remove [PLUGIN...] [-h] [-v]
 
 ARGUMENTS
   [PLUGIN...]  plugin to uninstall
@@ -301,20 +301,20 @@ DESCRIPTION
   Removes a plugin from the CLI.
 
 ALIASES
-  $ mgd plugins unlink
-  $ mgd plugins remove
+  $ mg plugins unlink
+  $ mg plugins remove
 
 EXAMPLES
-  $ mgd plugins remove myplugin
+  $ mg plugins remove myplugin
 ```
 
-## `mgd plugins reset`
+## `mg plugins reset`
 
 Remove all user-installed and linked plugins.
 
 ```
 USAGE
-  $ mgd plugins reset [--hard] [--reinstall]
+  $ mg plugins reset [--hard] [--reinstall]
 
 FLAGS
   --hard       Delete node_modules and package manager related files in addition to uninstalling plugins.
@@ -323,13 +323,13 @@ FLAGS
 
 _See code: [@oclif/plugin-plugins](https://github.com/oclif/plugin-plugins/blob/5.5.2/src/commands/plugins/reset.ts)_
 
-## `mgd plugins uninstall [PLUGIN]`
+## `mg plugins uninstall [PLUGIN]`
 
 Removes a plugin from the CLI.
 
 ```
 USAGE
-  $ mgd plugins uninstall [PLUGIN...] [-h] [-v]
+  $ mg plugins uninstall [PLUGIN...] [-h] [-v]
 
 ARGUMENTS
   [PLUGIN...]  plugin to uninstall
@@ -342,22 +342,22 @@ DESCRIPTION
   Removes a plugin from the CLI.
 
 ALIASES
-  $ mgd plugins unlink
-  $ mgd plugins remove
+  $ mg plugins unlink
+  $ mg plugins remove
 
 EXAMPLES
-  $ mgd plugins uninstall myplugin
+  $ mg plugins uninstall myplugin
 ```
 
 _See code: [@oclif/plugin-plugins](https://github.com/oclif/plugin-plugins/blob/5.5.2/src/commands/plugins/uninstall.ts)_
 
-## `mgd plugins unlink [PLUGIN]`
+## `mg plugins unlink [PLUGIN]`
 
 Removes a plugin from the CLI.
 
 ```
 USAGE
-  $ mgd plugins unlink [PLUGIN...] [-h] [-v]
+  $ mg plugins unlink [PLUGIN...] [-h] [-v]
 
 ARGUMENTS
   [PLUGIN...]  plugin to uninstall
@@ -370,20 +370,20 @@ DESCRIPTION
   Removes a plugin from the CLI.
 
 ALIASES
-  $ mgd plugins unlink
-  $ mgd plugins remove
+  $ mg plugins unlink
+  $ mg plugins remove
 
 EXAMPLES
-  $ mgd plugins unlink myplugin
+  $ mg plugins unlink myplugin
 ```
 
-## `mgd plugins update`
+## `mg plugins update`
 
 Update installed plugins.
 
 ```
 USAGE
-  $ mgd plugins update [-h] [-v]
+  $ mg plugins update [-h] [-v]
 
 FLAGS
   -h, --help     Show CLI help.

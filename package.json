@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "author": "lppx",
   "bin": {
-    "mgd": "./bin/run.js"
+    "mg": "./bin/run.js"
   },
   "bugs": "https://github.com/lipanpan-hub/mongodev/issues",
   "dependencies": {
@@ -61,7 +61,7 @@
   "main": "dist/index.js",
   "type": "module",
   "oclif": {
-    "bin": "mgd",
+    "bin": "mg",
     "dirname": "mongodev",
     "commands": "./dist/commands",
     "plugins": [
