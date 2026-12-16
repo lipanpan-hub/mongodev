@@ -15,7 +15,6 @@
     "@oclif/plugin-help": "^6",
     "@oclif/plugin-not-found": "^4.0.7",
     "@oclif/plugin-version": "^3.0.14",
-    "@oclif/plugin-warn-if-update-available": "^4.0.5",
     "fuse.js": "^7.5.0",
     "mongodb": "^7.10.0",
     "node-machine-id": "^1.1.12",
@@ -66,7 +65,6 @@
     "commands": "./dist/commands",
     "plugins": [
       "@oclif/plugin-help",
-      "@oclif/plugin-warn-if-update-available",
       "@oclif/plugin-autocomplete",
       "@oclif/plugin-not-found",
       "@oclif/plugin-version"
