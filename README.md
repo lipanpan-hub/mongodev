@@ -45,7 +45,7 @@ $ npm install -g @lppx/mongodev
 $ mg COMMAND
 running command...
 $ mg (--version)
-@lppx/mongodev/1.0.0 win32-x64 node-v24.22.2
+@lppx/mongodev/2.0.0 win32-x64 node-v24.22.2
 $ mg --help [COMMAND]
 USAGE
   $ mg COMMAND
@@ -288,7 +288,7 @@ EXAMPLES
   $ mg backup dump app --out D:/backup/app
 ```
 
-_See code: [src/commands/backup/dump.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/backup/dump.ts)_
+_See code: [src/commands/backup/dump.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/backup/dump.ts)_
 
 ## `mg backup restore [PATH]`
 
@@ -322,7 +322,7 @@ EXAMPLES
   $ mg backup restore ./backups/app-20261215-101500 --drop --gzip
 ```
 
-_See code: [src/commands/backup/restore.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/backup/restore.ts)_
+_See code: [src/commands/backup/restore.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/backup/restore.ts)_
 
 ## `mg collection aggregate [DATABASE] [COLLECTION] [PIPELINE]`
 
@@ -357,7 +357,7 @@ EXAMPLES
   $ mg collection aggregate app users '[{"$sort": {"age": -1}}]' --limit 5
 ```
 
-_See code: [src/commands/collection/aggregate.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/aggregate.ts)_
+_See code: [src/commands/collection/aggregate.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/aggregate.ts)_
 
 ## `mg collection count [DATABASE] [COLLECTION]`
 
@@ -391,7 +391,7 @@ EXAMPLES
   $ mg collection count app users --filter '{"age": {"$gte": 18}}'
 ```
 
-_See code: [src/commands/collection/count.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/count.ts)_
+_See code: [src/commands/collection/count.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/count.ts)_
 
 ## `mg collection create [DATABASE] [COLLECTION]`
 
@@ -427,7 +427,7 @@ EXAMPLES
   $ mg collection create app logs --capped --size 1048576 --max 10000
 ```
 
-_See code: [src/commands/collection/create.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/create.ts)_
+_See code: [src/commands/collection/create.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/create.ts)_
 
 ## `mg collection delete [DATABASE] [COLLECTION] [FILTER]`
 
@@ -465,7 +465,7 @@ EXAMPLES
   $ mg collection delete app users '{}' --many --force
 ```
 
-_See code: [src/commands/collection/delete.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/delete.ts)_
+_See code: [src/commands/collection/delete.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/delete.ts)_
 
 ## `mg collection distinct [DATABASE] [COLLECTION] [FIELD]`
 
@@ -500,7 +500,7 @@ EXAMPLES
   $ mg collection distinct app users city --filter '{"age": {"$gte": 18}}'
 ```
 
-_See code: [src/commands/collection/distinct.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/distinct.ts)_
+_See code: [src/commands/collection/distinct.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/distinct.ts)_
 
 ## `mg collection drop [DATABASE] [COLLECTION]`
 
@@ -532,7 +532,7 @@ EXAMPLES
   $ mg collection drop app users --force
 ```
 
-_See code: [src/commands/collection/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/drop.ts)_
+_See code: [src/commands/collection/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/drop.ts)_
 
 ## `mg collection explain [DATABASE] [COLLECTION]`
 
@@ -567,7 +567,7 @@ EXAMPLES
   $ mg collection explain app users --filter '{"city": "sh"}' --sort '{"age": -1}'
 ```
 
-_See code: [src/commands/collection/explain.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/explain.ts)_
+_See code: [src/commands/collection/explain.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/explain.ts)_
 
 ## `mg collection find [DATABASE] [COLLECTION]`
 
@@ -607,7 +607,7 @@ EXAMPLES
   $ mg collection find app users --sort '{"createdAt": -1}' --projection '{"name": 1}'
 ```
 
-_See code: [src/commands/collection/find.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/find.ts)_
+_See code: [src/commands/collection/find.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/find.ts)_
 
 ## `mg collection index [DATABASE] [COLLECTION]`
 
@@ -639,7 +639,7 @@ EXAMPLES
   $ mg collection index app users
 ```
 
-_See code: [src/commands/collection/index/index.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/index/index.ts)_
+_See code: [src/commands/collection/index/index.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/index/index.ts)_
 
 ## `mg collection index create [DATABASE] [COLLECTION] [KEYS]`
 
@@ -680,7 +680,7 @@ EXAMPLES
   $ mg collection index create app users '{"createdAt": 1}' --ttl 3600
 ```
 
-_See code: [src/commands/collection/index/create.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/index/create.ts)_
+_See code: [src/commands/collection/index/create.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/index/create.ts)_
 
 ## `mg collection index drop [DATABASE] [COLLECTION] [NAME]`
 
@@ -712,7 +712,7 @@ EXAMPLES
   $ mg collection index drop app users name_1
 ```
 
-_See code: [src/commands/collection/index/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/index/drop.ts)_
+_See code: [src/commands/collection/index/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/index/drop.ts)_
 
 ## `mg collection insert [DATABASE] [COLLECTION] [DOCUMENT]`
 
@@ -746,7 +746,7 @@ EXAMPLES
   $ mg collection insert app users '[{"name": "foo"}, {"name": "bar"}]'
 ```
 
-_See code: [src/commands/collection/insert.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/insert.ts)_
+_See code: [src/commands/collection/insert.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/insert.ts)_
 
 ## `mg collection schema [DATABASE] [COLLECTION]`
 
@@ -780,7 +780,7 @@ EXAMPLES
   $ mg collection schema app users --sample 500
 ```
 
-_See code: [src/commands/collection/schema.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/schema.ts)_
+_See code: [src/commands/collection/schema.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/schema.ts)_
 
 ## `mg collection update [DATABASE] [COLLECTION] [FILTER] [UPDATE]`
 
@@ -817,7 +817,7 @@ EXAMPLES
   $ mg collection update app users '{"age": {"$lt": 18}}' '{"$set": {"minor": true}}' --many
 ```
 
-_See code: [src/commands/collection/update.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/update.ts)_
+_See code: [src/commands/collection/update.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/update.ts)_
 
 ## `mg collection validator [DATABASE] [COLLECTION]`
 
@@ -850,7 +850,7 @@ EXAMPLES
   $ mg collection validator app users --uri mongodb://localhost:27017
 ```
 
-_See code: [src/commands/collection/validator/index.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/validator/index.ts)_
+_See code: [src/commands/collection/validator/index.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/validator/index.ts)_
 
 ## `mg collection validator set [DATABASE] [COLLECTION] [SCHEMA]`
 
@@ -890,7 +890,7 @@ EXAMPLES
   $ mg collection validator set app users --file schema.json --level moderate --action warn
 ```
 
-_See code: [src/commands/collection/validator/set.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/validator/set.ts)_
+_See code: [src/commands/collection/validator/set.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/validator/set.ts)_
 
 ## `mg collection validator unset [DATABASE] [COLLECTION]`
 
@@ -921,7 +921,7 @@ EXAMPLES
   $ mg collection validator unset app users
 ```
 
-_See code: [src/commands/collection/validator/unset.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/validator/unset.ts)_
+_See code: [src/commands/collection/validator/unset.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/validator/unset.ts)_
 
 ## `mg collection watch [DATABASE] [COLLECTION]`
 
@@ -952,7 +952,7 @@ EXAMPLES
   $ mg collection watch app users
 ```
 
-_See code: [src/commands/collection/watch.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/collection/watch.ts)_
+_See code: [src/commands/collection/watch.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/collection/watch.ts)_
 
 ## `mg config edit`
 
@@ -981,7 +981,7 @@ EXAMPLES
   $ mg config edit --editor
 ```
 
-_See code: [src/commands/config/edit.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/config/edit.ts)_
+_See code: [src/commands/config/edit.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/config/edit.ts)_
 
 ## `mg config show`
 
@@ -1006,7 +1006,7 @@ EXAMPLES
   $ mg config show
 ```
 
-_See code: [src/commands/config/show.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/config/show.ts)_
+_See code: [src/commands/config/show.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/config/show.ts)_
 
 ## `mg config switch [NAME]`
 
@@ -1035,7 +1035,7 @@ EXAMPLES
   $ mg config switch
 ```
 
-_See code: [src/commands/config/switch.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/config/switch.ts)_
+_See code: [src/commands/config/switch.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/config/switch.ts)_
 
 ## `mg db collections [DATABASE]`
 
@@ -1068,7 +1068,7 @@ EXAMPLES
   $ mg db collections app --uri mongodb://localhost:27017
 ```
 
-_See code: [src/commands/db/collections.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/db/collections.ts)_
+_See code: [src/commands/db/collections.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/db/collections.ts)_
 
 ## `mg db databases`
 
@@ -1098,7 +1098,7 @@ EXAMPLES
   $ mg db databases --uri mongodb://localhost:27017
 ```
 
-_See code: [src/commands/db/databases.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/db/databases.ts)_
+_See code: [src/commands/db/databases.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/db/databases.ts)_
 
 ## `mg db drop [DATABASE]`
 
@@ -1129,7 +1129,7 @@ EXAMPLES
   $ mg db drop app --force
 ```
 
-_See code: [src/commands/db/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/db/drop.ts)_
+_See code: [src/commands/db/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/db/drop.ts)_
 
 ## `mg db ping`
 
@@ -1158,7 +1158,7 @@ EXAMPLES
   $ mg db ping --uri mongodb://localhost:27017
 ```
 
-_See code: [src/commands/db/ping.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/db/ping.ts)_
+_See code: [src/commands/db/ping.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/db/ping.ts)_
 
 ## `mg db status`
 
@@ -1185,7 +1185,7 @@ EXAMPLES
   $ mg db status
 ```
 
-_See code: [src/commands/db/status.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/db/status.ts)_
+_See code: [src/commands/db/status.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/db/status.ts)_
 
 ## `mg db watch [DATABASE]`
 
@@ -1215,7 +1215,7 @@ EXAMPLES
   $ mg db watch app
 ```
 
-_See code: [src/commands/db/watch.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/db/watch.ts)_
+_See code: [src/commands/db/watch.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/db/watch.ts)_
 
 ## `mg help [COMMAND]`
 
@@ -1265,7 +1265,7 @@ EXAMPLES
   $ mg profiler clear app
 ```
 
-_See code: [src/commands/profiler/clear.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/profiler/clear.ts)_
+_See code: [src/commands/profiler/clear.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/profiler/clear.ts)_
 
 ## `mg profiler disable [DATABASE]`
 
@@ -1295,7 +1295,7 @@ EXAMPLES
   $ mg profiler disable app
 ```
 
-_See code: [src/commands/profiler/disable.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/profiler/disable.ts)_
+_See code: [src/commands/profiler/disable.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/profiler/disable.ts)_
 
 ## `mg profiler enable [DATABASE]`
 
@@ -1334,7 +1334,7 @@ EXAMPLES
   $ mg profiler enable app --slow-ms 50 --sample-rate 0.5
 ```
 
-_See code: [src/commands/profiler/enable.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/profiler/enable.ts)_
+_See code: [src/commands/profiler/enable.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/profiler/enable.ts)_
 
 ## `mg profiler slow [DATABASE]`
 
@@ -1374,7 +1374,7 @@ EXAMPLES
   $ mg profiler slow app --collection users --since 30 --op query
 ```
 
-_See code: [src/commands/profiler/slow.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/profiler/slow.ts)_
+_See code: [src/commands/profiler/slow.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/profiler/slow.ts)_
 
 ## `mg profiler status [DATABASE]`
 
@@ -1404,7 +1404,7 @@ EXAMPLES
   $ mg profiler status app
 ```
 
-_See code: [src/commands/profiler/status.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/profiler/status.ts)_
+_See code: [src/commands/profiler/status.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/profiler/status.ts)_
 
 ## `mg user create [DATABASE] [USERNAME]`
 
@@ -1439,7 +1439,7 @@ EXAMPLES
   $ mg user create app appUser --roles '[{"role": "readWrite", "db": "app"}]'
 ```
 
-_See code: [src/commands/user/create.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/user/create.ts)_
+_See code: [src/commands/user/create.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/user/create.ts)_
 
 ## `mg user drop [DATABASE] [USERNAME]`
 
@@ -1471,7 +1471,7 @@ EXAMPLES
   $ mg user drop app appUser --force
 ```
 
-_See code: [src/commands/user/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/user/drop.ts)_
+_See code: [src/commands/user/drop.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/user/drop.ts)_
 
 ## `mg user grant [DATABASE] [USERNAME] [ROLES]`
 
@@ -1505,7 +1505,7 @@ EXAMPLES
   $ mg user grant app appUser '[{"role": "readWrite", "db": "other"}]'
 ```
 
-_See code: [src/commands/user/grant.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/user/grant.ts)_
+_See code: [src/commands/user/grant.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/user/grant.ts)_
 
 ## `mg user list [DATABASE]`
 
@@ -1539,7 +1539,7 @@ EXAMPLES
   $ mg user list admin --all
 ```
 
-_See code: [src/commands/user/list.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/user/list.ts)_
+_See code: [src/commands/user/list.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/user/list.ts)_
 
 ## `mg user revoke [DATABASE] [USERNAME] [ROLES]`
 
@@ -1571,7 +1571,7 @@ EXAMPLES
   $ mg user revoke app appUser '[{"role": "readWrite", "db": "app"}]'
 ```
 
-_See code: [src/commands/user/revoke.ts](https://github.com/lipanpan-hub/mongodev/blob/v1.0.0/src/commands/user/revoke.ts)_
+_See code: [src/commands/user/revoke.ts](https://github.com/lipanpan-hub/mongodev/blob/v2.0.0/src/commands/user/revoke.ts)_
 
 ## `mg version`
 
