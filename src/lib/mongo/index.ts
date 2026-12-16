@@ -16,5 +16,6 @@ export {
   type SetProfilingOptions,
   type SlowQueryOptions,
 } from './profiler.js'
+export {type InferredField, type InferredSchema, inferSchema} from './schema-inference.js'
 export {type MongoToolName, MongoToolsRunner} from './tools-runner.js'
 export {formatRoles, type MongoRoleInfo, type MongoRoleInput, parseRolesArg} from './users.js'
