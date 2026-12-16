@@ -1,7 +1,7 @@
 {
   "name": "@lppx/mongodev",
   "description": "a cli tool for mongodb dev",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "lppx",
   "bin": {
     "mg": "./bin/run.js"
