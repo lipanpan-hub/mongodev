@@ -1,8 +1,8 @@
 import {Args} from '@oclif/core'
 import {type IndexDescriptionInfo} from 'mongodb'
 
-import {BaseDbCommand, MONGO_URI_FLAG} from '../../lib/base-db-command.js'
-import {type CommandResult} from '../../lib/base-command.js'
+import {BaseDbCommand, MONGO_URI_FLAG} from '../../../lib/base-db-command.js'
+import {type CommandResult} from '../../../lib/base-command.js'
 
 // --json 模式下 data 字段的结构
 export interface CollectionIndexesResult {
@@ -11,8 +11,8 @@ export interface CollectionIndexesResult {
   indexes: IndexDescriptionInfo[]
 }
 
-export default class CollectionIndexes extends BaseDbCommand {
-  static aliases = ['c:indexes', 'c:idx']
+export default class CollectionIndex extends BaseDbCommand {
+  static aliases = ['collection:indexes', 'c:indexes', 'c:idx']
   static description = '列出指定集合的所有索引'
   static examples = ['<%= config.bin %> <%= command.id %> app users']
 
@@ -26,7 +26,7 @@ export default class CollectionIndexes extends BaseDbCommand {
   }
 
   public async run(): Promise<CommandResult> {
-    const {args, flags} = await this.parse(CollectionIndexes)
+    const {args, flags} = await this.parse(CollectionIndex)
 
     const database = await this.resolveDatabaseName(args.database, flags.uri)
     const collection = await this.resolveCollectionName(args.collection, database, flags.uri)
